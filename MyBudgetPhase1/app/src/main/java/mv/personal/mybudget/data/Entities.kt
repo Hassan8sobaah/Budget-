@@ -1,0 +1,9 @@
+package mv.personal.mybudget.data
+import androidx.room.*
+@Entity(tableName="budgets",indices=[Index(value=["year","month"],unique=true)]) data class BudgetEntity(@PrimaryKey(autoGenerate=true) val id:Long=0,val year:Int,val month:Int,val amount:Long,val rolloverChoice:String="IGNORE",val carriedOver:Long=0)
+@Entity(tableName="categories") data class CategoryEntity(@PrimaryKey(autoGenerate=true) val id:Long=0,val name:String,val colorKey:String="mint",val isDefault:Boolean=false)
+@Entity(tableName="shops",indices=[Index(value=["normalizedName"],unique=true)]) data class ShopEntity(@PrimaryKey(autoGenerate=true) val id:Long=0,val name:String,val normalizedName:String,val defaultCategoryId:Long?=null)
+@Entity(tableName="transactions",indices=[Index("dateTime"),Index(value=["approvalCode"],unique=true),Index("billId")]) data class TransactionEntity(@PrimaryKey(autoGenerate=true) val id:Long=0,val amount:Long,val shopId:Long?=null,val shopNameRaw:String,val categoryId:Long?=null,val dateTime:Long,val source:String="CASH",val type:String="PURCHASE",val approvalCode:String?=null,val cardLast4:String?=null,val billId:Long?=null,val note:String="",val createdAt:Long=System.currentTimeMillis())
+@Entity(tableName="bills") data class BillEntity(@PrimaryKey(autoGenerate=true) val id:Long=0,val transactionId:Long?=null,val shopId:Long?=null,val total:Long,val dateTime:Long,val imagePath:String,val rawOcrText:String)
+@Entity(tableName="bill_items",indices=[Index("normalizedName"),Index("dateTime")]) data class BillItemEntity(@PrimaryKey(autoGenerate=true) val id:Long=0,val billId:Long,val name:String,val normalizedName:String,val quantity:Double=1.0,val unitPrice:Long,val price:Long,val shopId:Long?=null,val dateTime:Long)
+@Entity(tableName="sms_log") data class SmsLogEntity(@PrimaryKey(autoGenerate=true) val id:Long=0,val receivedAt:Long,val rawText:String,val status:String,val transactionId:Long?=null)
