@@ -230,4 +230,1282 @@ fun BudgetScreen(
                         elevation = CardDefaults.cardElevation(
                             defaultElevation = 5.dp
                         )
-           
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement =
+                                Arrangement.spacedBy(16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement =
+                                    Arrangement.SpaceBetween
+                            ) {
+                                Column {
+                                    Text(
+                                        "Spent",
+                                        color = Muted
+                                    )
+
+                                    Spacer(Modifier.height(8.dp))
+
+                                    Text(
+                                        "MVR ${money(spent)}",
+                                        style = MaterialTheme
+                                            .typography.headlineMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
+                                Column(
+                                    horizontalAlignment =
+                                        Alignment.End
+                                ) {
+                                    Text(
+                                        "MVR ${money(stats.remaining)}",
+                                        color = if (
+                                            stats.remaining < 0
+                                        ) {
+                                            Color(0xFFB4531F)
+                                        } else {
+                                            Green
+                                        },
+                                        fontWeight = FontWeight.Bold
+                                    )
+
+                                    Text(
+                                        "Remains",
+                                        color = Muted,
+                                        fontSize = 12.sp
+                                    )
+
+                                    Spacer(Modifier.height(5.dp))
+
+                                    Surface(
+                                        color = if (
+                                            stats.usedFraction >= 0.8f
+                                        ) {
+                                            Color(0xFFFFEFE3)
+                                        } else {
+                                            Sky
+                                        },
+                                        shape = RoundedCornerShape(20.dp)
+                                    ) {
+                                        Text(
+                                            "${(stats.percentRemaining * 100).toInt()}% Remaining",
+                                            modifier = Modifier.padding(
+                                                horizontal = 10.dp,
+                                                vertical = 5.dp
+                                            ),
+                                            fontSize = 11.sp,
+                                            color = if (
+                                                stats.usedFraction >= 0.8f
+                                            ) {
+                                                Color(0xFFB4531F)
+                                            } else {
+                                                Blue
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+
+                            LinearProgressIndicator(
+                                progress = {
+                                    stats.usedFraction
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(12.dp)
+                                    .clip(
+                                        RoundedCornerShape(12.dp)
+                                    ),
+                                color = if (
+                                    stats.usedFraction >= 0.8f
+                                ) {
+                                    Color(0xFFE9B188)
+                                } else {
+                                    Color(0xFF9ED8BA)
+                                },
+                                trackColor = Color(0xFFEEF9F3)
+                            )
+
+                            HorizontalDivider(
+                                color = Color(0xFFE6EDF5)
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement =
+                                    Arrangement.SpaceBetween,
+                                verticalAlignment =
+                                    Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "Trend",
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Text(
+                                    "━━ Spent   ┄┄ Forecast",
+                                    color = Muted,
+                                    fontSize = 11.sp
+                                )
+                            }
+
+                            TrendChart(
+                                transactions = transactions,
+                                month = month,
+                                today = effectiveDay,
+                                forecast = stats.forecastEnd,
+                                budget = budgetAmount
+                            )
+                        }
+                    }
+                }
+
+                // DAILY STATISTICS
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement =
+                            Arrangement.spacedBy(14.dp)
+                    ) {
+                        StatTile(
+                            label = "Daily Average",
+                            value = stats.dailyAverage,
+                            color = Mint,
+                            accent = Green,
+                            icon = Icons.Outlined.DateRange,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        StatTile(
+                            label = "Daily Recommended",
+                            value = stats.dailyRecommended,
+                            color = Sky,
+                            accent = Blue,
+                            icon =
+                                Icons.Outlined.AccountBalanceWallet,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                // QUICK ACTIONS
+                item {
+                    Column(
+                        verticalArrangement =
+                            Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            "Quick Actions",
+                            style = MaterialTheme
+                                .typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        val actions = listOf(
+                            listOf(
+                                "Add Spend",
+                                "Scan Bill",
+                                "Paid SMS"
+                            ),
+                            listOf(
+                                "Price Search",
+                                "Shopping List",
+                                "Budget"
+                            ),
+                            listOf("Report")
+                        )
+
+                        actions.forEach { row ->
+                            Row(
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(10.dp)
+                            ) {
+                                row.forEach { label ->
+                                    ActionTile(
+                                        label = label,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            when (label) {
+                                                "Add Spend" ->
+                                                    dialog = "add"
+
+                                                "Budget" ->
+                                                    dialog = "budget"
+
+                                                "Paid SMS" -> {
+                                                    val opened =
+                                                        runCatching {
+                                                            val target =
+                                                                Class.forName(
+                                                                    "mv.personal.mybudget.sms.PaidSmsActivity"
+                                                                )
+                                                            context.startActivity(
+                                                                Intent(
+                                                                    context,
+                                                                    target
+                                                                )
+                                                            )
+                                                        }.isSuccess
+
+                                                    if (!opened) {
+                                                        dialog = "later"
+                                                    }
+                                                }
+
+                                                else ->
+                                                    dialog = "later"
+                                            }
+                                        }
+                                    )
+                                }
+
+                                repeat(3 - row.size) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // CATEGORY SECTION
+                item {
+                    Text(
+                        "Spending by Category",
+                        style = MaterialTheme
+                            .typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                item {
+                    val totals = categories.map { category ->
+                        category to transactions
+                            .filter {
+                                it.categoryId == category.id
+                            }
+                            .sumOf { it.amount }
+                    }
+                        .filter { it.second > 0L }
+                        .sortedByDescending { it.second }
+
+                    Card(
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = surface
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement =
+                                Arrangement.spacedBy(14.dp)
+                        ) {
+                            if (totals.isEmpty()) {
+                                Text(
+                                    "No category spending yet",
+                                    color = Muted
+                                )
+                            }
+
+                            totals.forEach { (category, amount) ->
+                                val color = categoryColor(
+                                    category.name
+                                )
+
+                                Row(
+                                    verticalAlignment =
+                                        Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .background(
+                                                color.copy(alpha = 0.20f),
+                                                CircleShape
+                                            ),
+                                        contentAlignment =
+                                            Alignment.Center
+                                    ) {
+                                        Icon(
+                                            categoryIcon(category.name),
+                                            contentDescription = null,
+                                            tint = color,
+                                            modifier =
+                                                Modifier.size(18.dp)
+                                        )
+                                    }
+
+                                    Spacer(Modifier.width(10.dp))
+
+                                    Text(
+                                        category.name,
+                                        modifier = Modifier.weight(1f)
+                                    )
+
+                                    Column(
+                                        horizontalAlignment =
+                                            Alignment.End
+                                    ) {
+                                        Text(
+                                            "MVR ${money(amount)}",
+                                            fontSize = 12.sp
+                                        )
+
+                                        Spacer(Modifier.height(5.dp))
+
+                                        LinearProgressIndicator(
+                                            progress = {
+                                                (
+                                                    amount.toFloat() /
+                                                        max(1L, spent)
+                                                ).coerceIn(0f, 1f)
+                                            },
+                                            modifier = Modifier
+                                                .width(110.dp)
+                                                .height(6.dp)
+                                                .clip(
+                                                    RoundedCornerShape(
+                                                        6.dp
+                                                    )
+                                                ),
+                                            color = color,
+                                            trackColor =
+                                                Color(0xFFE6EDF5)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // RECENT SPENDING
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement =
+                            Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "Recent Spending",
+                            style = MaterialTheme
+                                .typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            "Latest 8",
+                            color = Muted,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+
+                if (transactions.isEmpty()) {
+                    item {
+                        Text(
+                            "No spending yet. Tap Add Spend to begin.",
+                            color = Muted
+                        )
+                    }
+                }
+
+                items(
+                    transactions.take(8),
+                    key = { it.id }
+                ) { transaction ->
+                    Card(
+                        onClick = {
+                            selected = transaction
+                            dialog = "edit"
+                        },
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = surface
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment =
+                                Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(Mint, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Outlined.ShoppingBag,
+                                    contentDescription = null,
+                                    tint = Green
+                                )
+                            }
+
+                            Spacer(Modifier.width(12.dp))
+
+                            Column(
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    transaction.shopNameRaw,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow =
+                                        TextOverflow.Ellipsis
+                                )
+
+                                val date =
+                                    Instant.ofEpochMilli(
+                                        transaction.dateTime
+                                    )
+                                        .atZone(
+                                            ZoneId.systemDefault()
+                                        )
+                                        .toLocalDate()
+
+                                val category =
+                                    categories.firstOrNull {
+                                        it.id ==
+                                            transaction.categoryId
+                                    }?.name ?: "Other"
+
+                                Text(
+                                    "$date · $category",
+                                    color = Muted,
+                                    fontSize = 12.sp
+                                )
+
+                                if (transaction.billId != null) {
+                                    Text(
+                                        "Bill attached",
+                                        color = Green,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+
+                            Text(
+                                "-${money(transaction.amount)} MVR",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            // FLOATING NAVIGATION
+            FloatingNavigation(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(
+                        horizontal = 28.dp,
+                        vertical = 12.dp
+                    ),
+                onHome = {},
+                onShopping = { dialog = "later" },
+                onScan = { dialog = "later" },
+                onPrices = { dialog = "later" },
+                onReport = { dialog = "later" }
+            )
+        }
+
+        when (dialog) {
+            "budget" -> MoneyDialog(
+                title = "Monthly budget",
+                initial = budget?.amount?.let(::money) ?: "",
+                onDismiss = { dialog = "" },
+                onSave = {
+                    vm.saveBudget(it)
+                    dialog = ""
+                }
+            )
+
+            "add" -> SpendDialog(
+                categories = categories,
+                shops = shops,
+                onDismiss = { dialog = "" },
+                onSave = { amount, shop, category, date ->
+                    vm.add(amount, shop, category, date)
+                    dialog = ""
+                }
+            )
+
+            "edit" -> selected?.let { transaction ->
+                EditDialog(
+                    transaction = transaction,
+                    categories = categories,
+                    onDismiss = { dialog = "" },
+                    onSave = {
+                        vm.update(it)
+                        dialog = ""
+                    },
+                    onDelete = {
+                        vm.delete(transaction)
+                        dialog = ""
+                    }
+                )
+            }
+
+            "later" -> AlertDialog(
+                onDismissRequest = { dialog = "" },
+                title = {
+                    Text("Coming in a later phase")
+                },
+                text = {
+                    Text(
+                        "This feature is being developed. " +
+                            "Your existing budget data is safe."
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = { dialog = "" }
+                    ) {
+                        Text("OK")
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatTile(
+    label: String,
+    value: Long,
+    color: Color,
+    accent: Color,
+    icon: ImageVector,
+    modifier: Modifier
+) {
+    Card(
+        modifier = modifier.heightIn(min = 94.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = color
+        ),
+        border = BorderStroke(
+            1.dp,
+            accent.copy(alpha = 0.20f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement =
+                Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement =
+                    Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(18.dp)
+                )
+
+                Text(
+                    label,
+                    fontSize = 12.sp,
+                    color = Ink,
+                    maxLines = 2
+                )
+            }
+
+            Text(
+                "MVR ${money(value)}",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActionTile(
+    label: String,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    val color = when (label) {
+        "Add Spend" -> Pink
+        "Paid SMS", "Budget" -> Mint
+        "Shopping List" -> Lavender
+        else -> Sky
+    }
+
+    val accent = when (label) {
+        "Add Spend" -> Color(0xFFB0476A)
+        "Shopping List" -> Color(0xFF7851A9)
+        "Paid SMS", "Budget" -> Green
+        else -> Blue
+    }
+
+    val icon = when (label) {
+        "Add Spend" -> Icons.Outlined.AddCircle
+        "Scan Bill" -> Icons.Outlined.Receipt
+        "Paid SMS" -> Icons.Outlined.Message
+        "Price Search" -> Icons.Outlined.LocalOffer
+        "Shopping List" -> Icons.Outlined.ShoppingBasket
+        "Budget" -> Icons.Outlined.AccountBalanceWallet
+        else -> Icons.Outlined.BarChart
+    }
+
+    Card(
+        onClick = onClick,
+        modifier = modifier.height(60.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = color
+        ),
+        border = BorderStroke(
+            1.dp,
+            accent.copy(alpha = 0.15f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement =
+                Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(20.dp)
+            )
+
+            Text(
+                label,
+                color = Ink,
+                fontSize = 11.sp,
+                maxLines = 2,
+                lineHeight = 13.sp
+            )
+        }
+    }
+}
+
+private fun categoryColor(name: String): Color =
+    when (name.lowercase()) {
+        "food" -> Color(0xFF7FC7A5)
+        "shopping" -> Color(0xFFE89BBB)
+        "transport" -> Color(0xFF86B9E5)
+        "bills" -> Color(0xFFB7A1E6)
+        "health" -> Color(0xFFE7B78E)
+        else -> Color(0xFFB7A1E6)
+    }
+
+private fun categoryIcon(name: String): ImageVector =
+    when (name.lowercase()) {
+        "food" -> Icons.Outlined.Restaurant
+        "shopping" -> Icons.Outlined.ShoppingBag
+        "transport" -> Icons.Outlined.DirectionsBus
+        "bills" -> Icons.Outlined.Receipt
+        "health" -> Icons.Outlined.FavoriteBorder
+        else -> Icons.Outlined.MoreHoriz
+    }
+
+@Composable
+private fun FloatingNavigation(
+    modifier: Modifier = Modifier,
+    onHome: () -> Unit,
+    onShopping: () -> Unit,
+    onScan: () -> Unit,
+    onPrices: () -> Unit,
+    onReport: () -> Unit
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(32.dp),
+        color = Color.White.copy(alpha = 0.94f),
+        shadowElevation = 12.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .padding(horizontal = 8.dp),
+            horizontalArrangement =
+                Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            NavigationItem(
+                "Home",
+                Icons.Outlined.Home,
+                true,
+                onHome
+            )
+
+            NavigationItem(
+                "Shopping",
+                Icons.Outlined.ShoppingBasket,
+                false,
+                onShopping
+            )
+
+            NavigationItem(
+                "Scan",
+                Icons.Outlined.CenterFocusStrong,
+                false,
+                onScan
+            )
+
+            NavigationItem(
+                "Prices",
+                Icons.Outlined.LocalOffer,
+                false,
+                onPrices
+            )
+
+            NavigationItem(
+                "Report",
+                Icons.Outlined.BarChart,
+                false,
+                onReport
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.NavigationItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .background(
+                    if (selected) Mint else Color.Transparent,
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = label,
+                tint = if (selected) Green else Muted,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+
+        Text(
+            label,
+            fontSize = 10.sp,
+            color = if (selected) Green else Muted,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun TrendChart(
+    transactions: List<TransactionEntity>,
+    month: YearMonth,
+    today: LocalDate,
+    forecast: Long,
+    budget: Long
+) {
+    val days = month.lengthOfMonth()
+    val currentDay = today.dayOfMonth
+
+    val daily = LongArray(days)
+
+    transactions.forEach { transaction ->
+        val date = Instant.ofEpochMilli(
+            transaction.dateTime
+        ).atZone(
+            ZoneId.systemDefault()
+        ).toLocalDate()
+
+        if (YearMonth.from(date) == month) {
+            daily[date.dayOfMonth - 1] += transaction.amount
+        }
+    }
+
+    var running = 0L
+
+    val cumulative = daily.map {
+        running += it
+        running
+    }
+
+    val ceiling = max(
+        1L,
+        max(
+            budget,
+            max(
+                forecast,
+                cumulative.maxOrNull() ?: 0L
+            )
+        )
+    )
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(180.dp)
+    ) {
+        val width = size.width
+        val height = size.height - 20.dp.toPx()
+
+        fun point(index: Int, amount: Long): Offset {
+            return Offset(
+                x = index * width / max(1, days - 1),
+                y = height * (
+                    1f - amount.toFloat() /
+                        ceiling.toFloat()
+                )
+            )
+        }
+
+        for (i in 0..3) {
+            val y = height * i / 3
+
+            drawLine(
+                color = Color(0xFFE6EDF5),
+                start = Offset(0f, y),
+                end = Offset(width, y),
+                strokeWidth = 1.dp.toPx()
+            )
+        }
+
+        val path = Path()
+
+        for (i in 0 until currentDay) {
+            val p = point(i, cumulative[i])
+
+            if (i == 0) {
+                path.moveTo(p.x, p.y)
+            } else {
+                path.lineTo(p.x, p.y)
+            }
+        }
+
+        drawPath(
+            path = path,
+            color = Color(0xFF7FD1AE),
+            style = Stroke(
+                width = 3.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        )
+
+        val current = point(
+            currentDay - 1,
+            cumulative[currentDay - 1]
+        )
+
+        drawCircle(
+            color = Color(0xFF7FD1AE),
+            radius = 5.dp.toPx(),
+            center = current
+        )
+
+        if (currentDay < days) {
+            val end = point(days - 1, forecast)
+
+            for (i in 0 until 20 step 2) {
+                val a = i / 20f
+                val b = (i + 1) / 20f
+
+                drawLine(
+                    color = Color(0xFF7FB6E8),
+                    start = Offset(
+                        current.x +
+                            (end.x - current.x) * a,
+                        current.y +
+                            (end.y - current.y) * a
+                    ),
+                    end = Offset(
+                        current.x +
+                            (end.x - current.x) * b,
+                        current.y +
+                            (end.y - current.y) * b
+                    ),
+                    strokeWidth = 3.dp.toPx()
+                )
+            }
+        }
+
+        drawLine(
+            color = Color.Gray.copy(alpha = 0.35f),
+            start = Offset(current.x, 0f),
+            end = Offset(current.x, height),
+            strokeWidth = 1.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(
+                floatArrayOf(5f, 6f)
+            )
+        )
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement =
+            Arrangement.SpaceBetween
+    ) {
+        listOf(1, 11, 21, days).distinct().forEach {
+            Text(
+                "%02d/%02d".format(
+                    it,
+                    month.monthValue
+                ),
+                fontSize = 10.sp,
+                color = Muted
+            )
+        }
+    }
+}
+
+@Composable
+private fun MoneyDialog(
+    title: String,
+    initial: String,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit
+) {
+    var amount by remember(initial) {
+        mutableStateOf(initial)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutField(
+                amount,
+                { amount = it },
+                "MVR amount",
+                true
+            )
+        },
+        confirmButton = {
+            TextButton(
+                enabled =
+                    BudgetViewModel.parseMoney(amount) != null,
+                onClick = { onSave(amount) }
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
+
+@Composable
+private fun OutField(
+    value: String,
+    change: (String) -> Unit,
+    label: String,
+    numeric: Boolean = false
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = change,
+        label = { Text(label) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (numeric) {
+                KeyboardType.Decimal
+            } else {
+                KeyboardType.Text
+            }
+        ),
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun CategoryPicker(
+    categories: List<CategoryEntity>,
+    selected: Long?,
+    onSelect: (Long) -> Unit
+) {
+    var expanded by remember {
+        mutableStateOf(false)
+    }
+
+    Box {
+        TextButton(
+            onClick = { expanded = true }
+        ) {
+            Text(
+                "Category: ${
+                    categories.firstOrNull {
+                        it.id == selected
+                    }?.name ?: "Other"
+                }"
+            )
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = {
+                expanded = false
+            }
+        ) {
+            categories.forEach { category ->
+                DropdownMenuItem(
+                    text = {
+                        Text(category.name)
+                    },
+                    onClick = {
+                        onSelect(category.id)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpendDialog(
+    categories: List<CategoryEntity>,
+    shops: List<ShopEntity>,
+    onDismiss: () -> Unit,
+    onSave: (
+        String,
+        String,
+        Long?,
+        LocalDateTime
+    ) -> Unit
+) {
+    var amount by remember {
+        mutableStateOf("")
+    }
+
+    var shop by remember {
+        mutableStateOf("")
+    }
+
+    var category by remember {
+        mutableStateOf<Long?>(null)
+    }
+
+    var date by remember {
+        mutableStateOf(
+            LocalDateTime.now().format(DateFormat)
+        )
+    }
+
+    val parsed = runCatching {
+        LocalDateTime.parse(date, DateFormat)
+    }.getOrNull()
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text("Add Spend")
+        },
+        text = {
+            Column(
+                verticalArrangement =
+                    Arrangement.spacedBy(8.dp)
+            ) {
+                OutField(
+                    amount,
+                    { amount = it },
+                    "Amount (MVR)",
+                    true
+                )
+
+                OutField(
+                    shop,
+                    { newShop ->
+                        shop = newShop
+
+                        category = shops.firstOrNull {
+                            it.normalizedName ==
+                                newShop.trim().lowercase()
+                        }?.defaultCategoryId
+                    },
+                    "Shop name"
+                )
+
+                CategoryPicker(
+                    categories,
+                    category
+                ) {
+                    category = it
+                }
+
+                OutField(
+                    date,
+                    { date = it },
+                    "Date/time yyyy-MM-dd HH:mm"
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled =
+                    BudgetViewModel.parseMoney(amount) != null &&
+                        parsed != null,
+                onClick = {
+                    parsed?.let {
+                        onSave(
+                            amount,
+                            shop,
+                            category,
+                            it
+                        )
+                    }
+                }
+            ) {
+                Text("Save Spend")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
+
+@Composable
+private fun EditDialog(
+    transaction: TransactionEntity,
+    categories: List<CategoryEntity>,
+    onDismiss: () -> Unit,
+    onSave: (TransactionEntity) -> Unit,
+    onDelete: () -> Unit
+) {
+    var amount by remember(transaction.id) {
+        mutableStateOf(money(transaction.amount))
+    }
+
+    var shop by remember(transaction.id) {
+        mutableStateOf(transaction.shopNameRaw)
+    }
+
+    var category by remember(transaction.id) {
+        mutableStateOf(transaction.categoryId)
+    }
+
+    var date by remember(transaction.id) {
+        mutableStateOf(
+            Instant.ofEpochMilli(
+                transaction.dateTime
+            )
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime()
+                .format(DateFormat)
+        )
+    }
+
+    val parsed = runCatching {
+        LocalDateTime.parse(date, DateFormat)
+    }.getOrNull()
+
+    val parsedAmount =
+        BudgetViewModel.parseMoney(amount)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text("Edit Spending")
+        },
+        text = {
+            Column {
+                OutField(
+                    amount,
+                    { amount = it },
+                    "Amount",
+                    true
+                )
+
+                OutField(
+                    shop,
+                    { shop = it },
+                    "Shop"
+                )
+
+                CategoryPicker(
+                    categories,
+                    category
+                ) {
+                    category = it
+                }
+
+                OutField(
+                    date,
+                    { date = it },
+                    "Date/time"
+                )
+
+                TextButton(onClick = onDelete) {
+                    Text(
+                        "Delete transaction",
+                        color = Color(0xFFB4531F)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled =
+                    parsedAmount != null &&
+                        parsed != null,
+                onClick = {
+                    if (
+                        parsedAmount != null &&
+                        parsed != null
+                    ) {
+                        onSave(
+                            transaction.copy(
+                                amount = parsedAmount,
+                                shopNameRaw = shop,
+                                categoryId = category,
+                                dateTime = parsed
+                                    .atZone(
+                                        ZoneId.systemDefault()
+                                    )
+                                    .toInstant()
+                                    .toEpochMilli()
+                            )
+                        )
+                    }
+                }
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
