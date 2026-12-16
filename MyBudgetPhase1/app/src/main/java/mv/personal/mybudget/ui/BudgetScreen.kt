@@ -20,13 +20,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import mv.personal.mybudget.data.*
 import mv.personal.mybudget.domain.Calculations
@@ -44,14 +50,16 @@ private val Pink = Color(0xFFFFE4EC)
 private val Lavender = Color(0xFFEDE4FF)
 private val Green = Color(0xFF2F7D5B)
 private val Blue = Color(0xFF34699A)
+
 private val DateFormat =
     DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
-private fun money(value: Long): String =
-    NumberFormat.getNumberInstance(Locale.US).apply {
+private fun money(value: Long): String {
+    return NumberFormat.getNumberInstance(Locale.US).apply {
         minimumFractionDigits = 2
         maximumFractionDigits = 2
     }.format(value / 100.0)
+}
 
 @Composable
 fun BudgetScreen(
@@ -71,6 +79,7 @@ fun BudgetScreen(
     }
 
     val today = LocalDate.now()
+
     val effectiveDay =
         if (YearMonth.from(today) == month) {
             today
@@ -241,7 +250,9 @@ fun BudgetScreen(
                                 horizontalArrangement =
                                     Arrangement.SpaceBetween
                             ) {
-                                Column {
+                                Column(
+                                    modifier = Modifier.weight(1f)
+                                ) {
                                     Text(
                                         "Spent",
                                         color = Muted
@@ -347,7 +358,7 @@ fun BudgetScreen(
                                 )
 
                                 Text(
-                                    "━━ Spent   ┄┄ Forecast",
+                                    "Spent  •  Forecast",
                                     color = Muted,
                                     fontSize = 11.sp
                                 )
@@ -364,7 +375,7 @@ fun BudgetScreen(
                     }
                 }
 
-                // DAILY STATISTICS
+                // DAILY AVERAGE AND RECOMMENDED
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -471,7 +482,7 @@ fun BudgetScreen(
                     }
                 }
 
-                // CATEGORY SECTION
+                // CATEGORY HEADING
                 item {
                     Text(
                         "Spending by Category",
@@ -481,6 +492,7 @@ fun BudgetScreen(
                     )
                 }
 
+                // CATEGORY CARD
                 item {
                     val totals = categories.map { category ->
                         category to transactions
@@ -582,7 +594,7 @@ fun BudgetScreen(
                     }
                 }
 
-                // RECENT SPENDING
+                // RECENT SPENDING HEADING
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -613,6 +625,7 @@ fun BudgetScreen(
                     }
                 }
 
+                // TRANSACTION ROWS
                 items(
                     transactions.take(8),
                     key = { it.id }
@@ -717,6 +730,7 @@ fun BudgetScreen(
             )
         }
 
+        // DIALOGS
         when (dialog) {
             "budget" -> MoneyDialog(
                 title = "Monthly budget",
@@ -901,8 +915,8 @@ private fun ActionTile(
     }
 }
 
-private fun categoryColor(name: String): Color =
-    when (name.lowercase()) {
+private fun categoryColor(name: String): Color {
+    return when (name.lowercase()) {
         "food" -> Color(0xFF7FC7A5)
         "shopping" -> Color(0xFFE89BBB)
         "transport" -> Color(0xFF86B9E5)
@@ -910,9 +924,10 @@ private fun categoryColor(name: String): Color =
         "health" -> Color(0xFFE7B78E)
         else -> Color(0xFFB7A1E6)
     }
+}
 
-private fun categoryIcon(name: String): ImageVector =
-    when (name.lowercase()) {
+private fun categoryIcon(name: String): ImageVector {
+    return when (name.lowercase()) {
         "food" -> Icons.Outlined.Restaurant
         "shopping" -> Icons.Outlined.ShoppingBag
         "transport" -> Icons.Outlined.DirectionsBus
@@ -920,6 +935,7 @@ private fun categoryIcon(name: String): ImageVector =
         "health" -> Icons.Outlined.FavoriteBorder
         else -> Icons.Outlined.MoreHoriz
     }
+}
 
 @Composable
 private fun FloatingNavigation(
@@ -1034,7 +1050,6 @@ private fun TrendChart(
 ) {
     val days = month.lengthOfMonth()
     val currentDay = today.dayOfMonth
-
     val daily = LongArray(days)
 
     transactions.forEach { transaction ->
