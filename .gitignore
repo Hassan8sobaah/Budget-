@@ -1,0 +1,21 @@
+﻿# Android and Gradle
+.gradle/
+**/.gradle/
+.kotlin/
+**/.kotlin/
+**/build/
+local.properties
+**/local.properties
+
+# Android Studio
+.idea/
+**/.idea/
+*.iml
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*
+
+# Operating system files
+.DS_Store
+Thumbs.db
